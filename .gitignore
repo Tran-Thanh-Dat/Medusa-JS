@@ -1,0 +1,76 @@
+# =============================================================================
+# Medusa POC — Git ignore
+# Khi copy toàn bộ source vào repo mới: file khớp rule dưới đây sẽ KHÔNG bị add.
+# Template an toàn (*.example / *.template) VẪN được commit.
+# =============================================================================
+
+# --- Dependencies ---
+node_modules/
+.pnp
+.pnp.js
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+
+# --- Secrets & local env (KHÔNG commit) ---
+# Có password / JWT / DB URL / publishable key thật
+**/.env
+**/.env.local
+**/.env.docker
+**/.env.development.local
+**/.env.test.local
+**/.env.production.local
+**/.env.staging.local
+**/.env.*.local
+.env
+.env.local
+.env.docker
+
+# Cho phép template (dev khác copy rồi điền secret)
+!**/.env.example
+!**/.env.template
+!**/.env.docker.example
+!.env.example
+!.env.docker.example
+
+# --- Local accounts / passwords / tooling ---
+.tools/
+logs/
+*.local.txt
+**/admin-password*.txt
+**/accounts.local.txt
+
+# --- Build / cache / generated ---
+**/.next/
+**/out/
+**/build/
+**/dist/
+**/.medusa/
+**/.turbo/
+**/.cache/
+**/coverage/
+*.tsbuildinfo
+.vercel/
+
+# --- Debug / OS / IDE ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.pem
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+**/.DS_Store
+.idea/
+.vscode/
+*.swp
+*~

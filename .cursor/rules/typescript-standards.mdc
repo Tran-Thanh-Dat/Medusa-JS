@@ -1,0 +1,44 @@
+---
+description: TypeScript and code quality standards
+globs: "**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# TypeScript Standards
+
+## General
+
+- Use strict TypeScript — no `any` unless unavoidable
+- Prefer named exports over default exports (except Medusa route/subscriber handlers)
+- Match existing import style (`@lib/*`, `@modules/*` in storefront)
+- Follow `@medusajs/eslint-plugin` rules in backend
+
+## Error handling
+
+```ts
+// BAD — silent catch
+try { await fetchData() } catch (e) {}
+
+// GOOD — log and rethrow or return typed error
+try {
+  await fetchData()
+} catch (e) {
+  logger.error("Failed to fetch", e)
+  throw e
+}
+```
+
+## Functions
+
+- Keep functions focused — one responsibility
+- Extract reusable logic into hooks (storefront) or services (backend)
+- Use explicit return types on exported functions
+
+## Comments
+
+- Code should be self-explanatory
+- Comment only non-obvious business logic or Medusa-specific quirks
+
+## Medusa backend errors
+
+Prefer `MedusaError` from `@medusajs/framework/utils` over generic `Error` in API/seed paths so status mapping stays correct.

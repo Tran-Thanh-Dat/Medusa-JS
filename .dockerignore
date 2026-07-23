@@ -1,0 +1,16 @@
+# Root dockerignore for monorepo builds
+**/node_modules
+**/.next
+**/.medusa
+**/.turbo
+**/.git
+**/.tools
+**/logs
+**/.env
+**/.env.local
+**/.env.docker
+**/*.log
+**/coverage
+**/.DS_Store
+medusa-poc/.cursor
+.cursor

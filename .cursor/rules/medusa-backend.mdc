@@ -1,0 +1,59 @@
+---
+description: Medusa v2 backend patterns for modules, workflows, API routes (Vietnam POC)
+globs: apps/backend/**
+alwaysApply: false
+---
+
+# Medusa Backend
+
+## POC must-knows
+
+- Config: `apps/backend/medusa-config.ts` — set `databaseDriverOptions.connection.ssl: false` for non-SSL remote Postgres (prevents migrate hang).
+- Prefer **Node 20** for `medusa` CLI (`db:migrate`, `develop`, `exec`).
+- Vietnam seed: `src/scripts/seed-demo.ts` via `pnpm seed:demo` or `.code/07-seed-demo.ps1`.
+- Do not put secrets in source; admin passwords only in env / `logs/*.local.txt`.
+
+## Custom module structure
+
+```
+src/modules/<name>/
+├── models/<model>.ts   # model.define()
+├── service.ts          # extends MedusaService({ Model })
+└── index.ts            # Module("<name>", { service })
+```
+
+Register in `medusa-config.ts`:
+```ts
+modules: [{ resolve: "./src/modules/<name>" }]
+```
+Then: `medusa db:generate <name>` → `medusa db:migrate`
+
+## Workflows
+
+Use `@medusajs/framework/workflows-sdk`:
+- `createStep` → `StepResponse`
+- `createWorkflow` → `WorkflowResponse`
+- Execute: `await myWorkflow(req.scope).run({ input })`
+
+Prefer `@medusajs/medusa/core-flows` when available.
+
+## API routes
+
+File-based under `src/api/{store|admin}/`:
+```ts
+export async function GET(req: MedusaRequest, res: MedusaResponse) {
+  const service = req.scope.resolve("product")
+}
+```
+Dynamic params: `[param]/route.ts`. Middleware: `src/api/middlewares.ts`.
+
+There is **no** built-in Swagger UI on the server. Use https://docs.medusajs.com/api/admin and `/api/store`.
+
+## Subscribers & jobs
+
+- **Subscriber:** default export + `export const config: SubscriberConfig`
+- **Job:** default export + `config` with `name` and cron `schedule`
+
+## Docker production
+
+Backend image starts from `.medusa/server` after `NODE_ENV=production` build (see `apps/backend/Dockerfile`). Omit `REDIS_URL` for in-memory Redis in POC.

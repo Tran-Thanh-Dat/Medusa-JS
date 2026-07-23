@@ -1,0 +1,12 @@
+node_modules
+.env
+.env.local
+.git
+.medusa
+dist
+build
+.cache
+coverage
+uploads
+*.log
+.DS_Store

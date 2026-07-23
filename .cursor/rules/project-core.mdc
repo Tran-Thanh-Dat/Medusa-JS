@@ -1,0 +1,50 @@
+---
+description: Core monorepo conventions for Medusa DTC Vietnam POC
+alwaysApply: true
+---
+
+# Project Core
+
+## Stack
+
+- **Monorepo:** pnpm workspace + Turbo (`medusa-poc/`)
+- **Node:** 20.x preferred (portable `.tools/node-v20.20.2-win-x64`); avoid Node 24 for Medusa CLI
+- **Package manager:** `pnpm@10.11.1` only — never `npm` / `yarn` for installs
+- **Backend:** Medusa **2.17.2** at `apps/backend/` (port **9000**)
+- **Storefront:** Next.js **15.5.x** + React 19 at `apps/storefront/` (port **8000**)
+- **Deploy tier:** TEST / STAGING only (`APP_ENV=staging`); not production
+- **DB:** External PostgreSQL; POC DB name `MEDUSA-JS-DTC-STARTER` (quote identifiers). SSL disabled in `medusa-config.ts`
+- **Cookies:** `COOKIE_SECURE=true` only on HTTPS; local/staging HTTP must keep `false`
+- **POC region:** storefront default `vn` / currency `vnd`
+
+## Run commands
+
+Prefer scripts in `.code/*.ps1` (one concern per file). See `.code/README.md`.
+
+## Conventions
+
+- Run from `medusa-poc/` root unless app-specific
+- Keep diffs scoped — do not modify unrelated apps
+- **Never commit:** `.env`, `.env.local`, `.env.docker`, `logs/*.local.txt`, `.tools/`, passwords
+- Accounts notebook (local only): `logs/accounts.local.txt`
+- Do not use `db:setup` / drop schema unless the user explicitly asks
+
+## Path aliases (storefront)
+
+- `@lib/*` → `src/lib/*`
+- `@modules/*` → `src/modules/*`
+
+## Ports
+
+| Service | Port |
+|---------|------|
+| Backend API | 9000 |
+| Admin UI | 9000/app |
+| Storefront | 8000 |
+
+## Before adding features
+
+1. Check existing patterns in the codebase
+2. Read README under `apps/backend/src/{modules,workflows,api}/`
+3. Consult `.cursor/reference/` and `.code/` for commands
+4. Official docs: https://docs.medusajs.com (v2 only)

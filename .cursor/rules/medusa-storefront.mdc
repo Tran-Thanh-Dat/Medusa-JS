@@ -1,0 +1,50 @@
+---
+description: Next.js storefront patterns for Medusa JS SDK (Vietnam POC)
+globs: apps/storefront/**
+alwaysApply: false
+---
+
+# Medusa Storefront
+
+## POC defaults
+
+- Region country code: **`vn`** (`NEXT_PUBLIC_DEFAULT_REGION=vn`)
+- Backend URL: `http://localhost:9000`
+- Env file: `apps/storefront/.env.local` (from `.env.example`)
+- Docker runner must copy `check-env-variables.js` next to `next.config.js`
+- Storefront Docker build needs a reachable Medusa API (`host.docker.internal:9000` during `next build`)
+
+## Architecture layers
+
+| Layer | Location | Responsibility |
+|-------|----------|----------------|
+| Routing | `src/app/` | Pages, layouts, metadata — keep thin |
+| Data | `src/lib/data/` | All Medusa API calls (`"use server"`) |
+| UI | `src/modules/` | Domain components & templates |
+| SDK | `src/lib/config.ts` | Single `Medusa` SDK instance |
+
+## Data fetching rules
+
+- **All** Medusa calls go in `src/lib/data/*.ts` with `"use server"`
+- Reads: `sdk.client.fetch('/store/...')` + cache tags where used
+- Mutations: `sdk.store.*` then `revalidateTag()` as existing code does
+- Auth headers from `getAuthHeaders()` in `cookies.ts`
+- **Never** call SDK from middleware (Edge) — use raw `fetch`
+
+## Adding a feature
+
+1. Route/page in `src/app/[countryCode]/...`
+2. Data function in `src/lib/data/<domain>.ts`
+3. Template in `src/modules/<domain>/templates/`
+4. Components in `src/modules/<domain>/components/`
+
+## Routing
+
+- App Router only
+- URLs prefixed with `[countryCode]` (POC: `/vn/store`, `/vn/products/...`)
+- Route groups: `(main)`, `(checkout)`
+- Account parallel routes: `@dashboard` / `@login`
+
+## Required env
+
+`NEXT_PUBLIC_MEDUSA_PUBLISHABLE_KEY` required (from `seed:demo`).
